@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "GameGroup": {
+      "title": "GameGroup",
+      "description": "A participating student group within a 2nd intermediate class tracking overall score, completed stages, and compact per-stage summaries.",
+      "type": "object",
+      "properties": {
+        "groupName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Display name chosen by the student group."
+        },
+        "className": {
+          "type": "string",
+          "enum": ["2م / أ", "2م / ب", "2م / ج"],
+          "description": "Selected class section."
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "Cumulative score across all stages (0..2000)."
+        },
+        "totalCorrect": {
+          "type": "number",
+          "description": "Total correct answers across completed/saved stages (0..120)."
+        },
+        "totalAnswered": {
+          "type": "number",
+          "description": "Total answered items across saved stages (0..120)."
+        },
+        "completedStages": {
+          "type": "array",
+          "description": "Bounded list of completed stage IDs (max 8)."
+        },
+        "stageSummaries": {
+          "type": "object",
+          "description": "Compact map of stageId to { score, correct, total, completedAtMs }."
+        },
+        "currentStage": {
+          "type": "number",
+          "description": "Current active stage number (1..8)."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional Firebase Auth UID if signed in, otherwise empty string."
+        },
+        "lastActivityAtMs": {
+          "type": "number",
+          "description": "Client epoch ms of last stage submission for tie-breaking."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of group registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest progress update."
+        }
+      },
+      "required": [
+        "groupName",
+        "className",
+        "totalScore",
+        "totalCorrect",
+        "totalAnswered",
+        "completedStages",
+        "stageSummaries",
+        "currentStage",
+        "ownerUid",
+        "lastActivityAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StageAnswer": {
+      "title": "StageAnswer",
+      "description": "Detailed answers submitted by a group for a single stage.",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stageId": {
+          "type": "string",
+          "enum": ["stage-1", "stage-2", "stage-3", "stage-4", "stage-5", "stage-6", "stage-7", "stage-8"]
+        },
+        "stageNumber": {
+          "type": "number"
+        },
+        "className": {
+          "type": "string",
+          "enum": ["2م / أ", "2م / ب", "2م / ج"]
+        },
+        "score": {
+          "type": "number"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "totalCount": {
+          "type": "number"
+        },
+        "answersMap": {
+          "type": "object",
+          "description": "Map of question itemId to group answer string."
+        },
+        "correctMap": {
+          "type": "object",
+          "description": "Map of question itemId to boolean correctness flag."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "groupId",
+        "stageId",
+        "stageNumber",
+        "className",
+        "score",
+        "correctCount",
+        "totalCount",
+        "answersMap",
+        "correctMap",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/game_groups/{groupId}": {
+      "schema": { "$ref": "#/entities/GameGroup" },
+      "description": "Student group profiles, progress, and live leaderboard summary documents."
+    },
+    "/game_groups/{groupId}/stage_answers/{stageId}": {
+      "schema": { "$ref": "#/entities/StageAnswer" },
+      "description": "Detailed per-stage answers inspected by the teacher."
+    }
+  }
+}
